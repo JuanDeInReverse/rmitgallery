@@ -15,6 +15,7 @@ export const Experience = () => {
   const computeCharacterCell = useWorld((state) => state.computeCharacterCell);
   const mode = useWorld((state) => state.mode);
   const characterPosition = useWorld((state) => state.characterPosition);
+  const inputFocused = useWorld((state) => state.inputFocused);
 
   const characterRef = useRef();
   const directionalLight = useRef();
@@ -64,6 +65,7 @@ export const Experience = () => {
           <SimpleCharacter
             ref={characterRef}
             position={characterPosition}
+            movement={inputFocused ? { walk: false, run: false } : undefined}
             model={
               avatar
                 ? {

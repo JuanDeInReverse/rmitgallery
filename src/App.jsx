@@ -7,7 +7,7 @@ import useWorld from "./hooks/useWorld";
 function App() {
   return (
     <>
-      <Viverse clientId={import.meta.env.VITE_VIVERSE_APP_ID}>
+      <Viverse clientId={import.meta.env.VITE_VIVERSE_APP_ID || undefined}>
         <UI />
         <Canvas
           shadows

@@ -8,7 +8,7 @@ import { SAMPLE_AVATAR_LIST } from "../sampleData";
 export const GRID_CELL_SIZE = 14.88;
 export const HALF_GRID_CELL_SIZE = GRID_CELL_SIZE / 2;
 
-const pb = new PocketBase("https://pocketbase-u4.vm.elestio.app");
+const pb = new PocketBase(import.meta.env.VITE_POCKETBASE_URL);
 
 export const poses = [
   {
@@ -164,6 +164,10 @@ const useWorld = create((set, get) => ({
   gridPosition: { x: 0, y: 0 },
   gridSize: { x: 3, y: 3 },
   mode: "explore", // "explore" | "photo"
+  // True while a text field (post-it / upload form) is focused, so we can
+  // suppress keyboard shortcuts and avatar movement while typing.
+  inputFocused: false,
+  setInputFocused: (inputFocused) => set({ inputFocused }),
   hoveredFrame: null,
   setHoveredFrame: (frame) => {
     if (get().mode === "photo") {
@@ -282,22 +286,107 @@ const useWorld = create((set, get) => ({
     const curPanel = get().menuPanelOpened;
     set({ menuPanelOpened: curPanel === panel ? null : panel }); // Toggle if same panel
   },
-  photos: {},
-  loadPhotos: async () => {
-    const records = await pb.collection("ViversePhotos").getFullList({});
+  // Artworks shown on the room frames. Shape: { "cellX,cellY": { "01": record, ... } }
+  artworks: {},
+  loadArtworks: async () => {
+    const records = await pb.collection("artworks").getFullList({});
 
-    const orderedPhotos = {};
-    records.forEach((photo) => {
-      const key = `${photo.cellX},${photo.cellY}`;
-      if (!orderedPhotos[key]) {
-        orderedPhotos[key] = [];
+    const byCell = {};
+    records.forEach((art) => {
+      const key = `${art.cellX},${art.cellY}`;
+      if (!byCell[key]) {
+        byCell[key] = {};
       }
-      photo.photoUrl = pb.files.getURL(photo, photo.photo);
-      orderedPhotos[key].push(photo);
+      art.imageUrl = art.image ? pb.files.getURL(art, art.image) : null;
+      byCell[key][art.frame] = art;
     });
 
-    console.log("Loaded photos:", orderedPhotos);
-    set({ photos: orderedPhotos });
+    set({ artworks: byCell });
+  },
+
+  // Post-its. Shape: { "cellX,cellY": { "01": [record, ...], ... } }
+  postits: {},
+  loadPostits: async () => {
+    const records = await pb.collection("postits").getFullList({
+      sort: "created",
+    });
+
+    const byCell = {};
+    records.forEach((p) => {
+      const key = `${p.cellX},${p.cellY}`;
+      if (!byCell[key]) {
+        byCell[key] = {};
+      }
+      if (!byCell[key][p.frame]) {
+        byCell[key][p.frame] = [];
+      }
+      byCell[key][p.frame].push(p);
+    });
+
+    set({ postits: byCell });
+  },
+
+  // Upload a new artwork (own image + ficha técnica) onto the currently
+  // hovered frame of the current cell.
+  uploadArtwork: async ({
+    title,
+    artist,
+    technique,
+    year,
+    dimensions,
+    ownerName,
+    file,
+  }) => {
+    const frame = get().hoveredFrame;
+    if (!frame) {
+      console.warn("No hovered frame to attach the artwork to");
+      return;
+    }
+    if (!file) {
+      console.warn("No image file provided");
+      return;
+    }
+    set({ uploading: true });
+    try {
+      const formData = new FormData();
+      formData.append("cellX", get().gridPosition.x);
+      formData.append("cellY", get().gridPosition.y);
+      formData.append("frame", frame);
+      formData.append("title", title || "");
+      formData.append("artist", artist || "");
+      formData.append("technique", technique || "");
+      formData.append("year", year || "");
+      formData.append("dimensions", dimensions || "");
+      formData.append("ownerName", ownerName || "");
+      formData.append("image", file);
+      const record = await pb.collection("artworks").create(formData);
+      console.log("Artwork uploaded:", record);
+    } catch (error) {
+      console.error("Failed to upload artwork:", error);
+    } finally {
+      set({ uploading: false });
+    }
+  },
+
+  // Leave a post-it on the currently hovered frame of the current cell.
+  addPostit: async ({ message, author, color }) => {
+    const frame = get().hoveredFrame;
+    if (!frame || !message?.trim()) {
+      return;
+    }
+    try {
+      const record = await pb.collection("postits").create({
+        cellX: get().gridPosition.x,
+        cellY: get().gridPosition.y,
+        frame,
+        message: message.trim(),
+        author: author || "Anonymous",
+        color: color || "#ffd166",
+      });
+      console.log("Post-it created:", record);
+    } catch (error) {
+      console.error("Failed to create post-it:", error);
+    }
   },
   gameDashboard: null,
   setupGameDashboard: (authToken) => {
@@ -350,15 +439,16 @@ const useWorld = create((set, get) => ({
   },
 }));
 
-useWorld.getState().loadPhotos();
+useWorld.getState().loadArtworks();
+useWorld.getState().loadPostits();
 
-pb.collection("ViversePhotos").subscribe(
-  "*",
-  function (e) {
-    useWorld.getState().loadPhotos();
-  },
-  {}
-);
+pb.collection("artworks").subscribe("*", () => {
+  useWorld.getState().loadArtworks();
+});
+
+pb.collection("postits").subscribe("*", () => {
+  useWorld.getState().loadPostits();
+});
 
 const audios = {
   action: new Audio("audios/action.mp3"),

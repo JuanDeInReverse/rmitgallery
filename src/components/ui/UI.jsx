@@ -15,11 +15,14 @@ import { twMerge } from "tailwind-merge";
 import useWorld from "../../hooks/useWorld";
 import { IS_DEV } from "../../sampleData";
 import { AvatarPicker } from "./AvatarPicker";
+import { FichaTecnica } from "./FichaTecnica";
 import { Help } from "./Help";
 import { ItemPicker } from "./ItemPicker";
 import { Leaderboard } from "./Leaderboard";
 import { PosePicker } from "./PosePicker";
+import { PostitsPanel } from "./PostitsPanel";
 import { ThemePicker } from "./ThemePicker";
+import { UploadArtwork } from "./UploadArtwork";
 
 export const UI = () => {
   const authState = useViverseAuth();
@@ -37,32 +40,13 @@ export const UI = () => {
       <MenuButtons />
       <AvatarPicker />
       <Leaderboard />
-      <ActionButton />
+      <FichaTecnica />
+      <PostitsPanel />
+      <UploadArtwork />
       <PosePicker />
       <ItemPicker />
       <ThemePicker />
     </div>
-  );
-};
-
-const ActionButton = () => {
-  const hoveredFrame = useWorld((state) => state.hoveredFrame);
-  const mode = useWorld((state) => state.mode);
-  const setMode = useWorld((state) => state.setMode);
-
-  return (
-    <MenuButton
-      shortcut={"e"}
-      onClick={() => setMode("photo")}
-      className={twMerge(
-        "w-auto text-xs uppercase font-black px-4 left-2/3 fixed top-1/2",
-        mode === "photo" || !hoveredFrame
-          ? "opacity-0 pointer-events-none scale-80 translate-y-10"
-          : ""
-      )}
-    >
-      Open Photo Booth
-    </MenuButton>
   );
 };
 
@@ -134,6 +118,9 @@ const MenuButtons = () => {
                   shortcut={"H"}
                 >
                   <IoHelp />
+                </MenuButton>
+                <MenuButton onClick={() => setMode("photo")} shortcut={"B"}>
+                  <FaCameraRetro />
                 </MenuButton>
               </>
             )}
@@ -220,6 +207,11 @@ const MenuButton = ({ children, className, onClick, shortcut }) => {
   useEffect(() => {
     if (!shortcut || !onClick) return;
     const handleKeyDown = (e) => {
+      // Ignore shortcuts while typing in a text field (post-it / upload form).
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") {
+        return;
+      }
       if (e.key.toLowerCase() === shortcut.toLowerCase()) {
         onClick();
       }

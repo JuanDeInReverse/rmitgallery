@@ -5,17 +5,12 @@ import useWorld from "../hooks/useWorld";
 export const Room = ({ x, y, ...props }) => {
   const { nodes, materials } = useGLTF("models/room_pictures.glb");
 
-  const photos = useWorld((state) => state.photos);
+  const artworks = useWorld((state) => state.artworks);
 
   const framePhotos = useMemo(() => {
     const key = `${x},${y}`;
-    const roomPhotos = photos[key] || [];
-    const urls = {};
-    roomPhotos.forEach((photo) => {
-      urls[photo.frame] = photo;
-    });
-    return urls;
-  }, [photos, x, y]);
+    return artworks[key] || {};
+  }, [artworks, x, y]);
 
   // useEffect(() => {
   //   scene.traverse((child) => {
@@ -35,7 +30,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, Math.PI / 2]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["02"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["02"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -45,7 +40,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["01"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["01"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -55,7 +50,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, Math.PI / 2]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["03"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["03"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -65,7 +60,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, Math.PI / 2]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["04"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["04"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -75,7 +70,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, Math.PI / 2]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["05"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["05"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -85,7 +80,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["06"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["06"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -95,7 +90,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["07"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["07"]?.imageUrl} />
         </Suspense>
       </mesh>
       <mesh
@@ -105,7 +100,7 @@ export const Room = ({ x, y, ...props }) => {
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <Suspense fallback={<PhotoMaterialLoading />}>
-          <PhotoMaterial url={framePhotos["08"]?.photoUrl} />
+          <PhotoMaterial url={framePhotos["08"]?.imageUrl} />
         </Suspense>
       </mesh>
     </group>
