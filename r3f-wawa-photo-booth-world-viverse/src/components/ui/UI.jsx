@@ -15,6 +15,7 @@ import { twMerge } from "tailwind-merge";
 import useWorld from "../../hooks/useWorld";
 import { IS_DEV } from "../../sampleData";
 import { AvatarPicker } from "./AvatarPicker";
+import { ChatPanel } from "./ChatPanel";
 import { FichaTecnica } from "./FichaTecnica";
 import { Help } from "./Help";
 import { ItemPicker } from "./ItemPicker";
@@ -43,6 +44,7 @@ export const UI = () => {
       <FichaTecnica />
       <PostitsPanel />
       <UploadArtwork />
+      <ChatPanel />
       <PosePicker />
       <ItemPicker />
       <ThemePicker />
@@ -97,7 +99,7 @@ const MenuButtons = () => {
             {(!user.anonymous || IS_DEV) && (
               <MenuButton
                 onClick={() => setMenuPanelOpened("avatar")}
-                shortcut={"A"}
+                shortcut={"C"}
               >
                 <img
                   src={avatar?.headIconUrl || user.activeAvatar.headIconUrl}

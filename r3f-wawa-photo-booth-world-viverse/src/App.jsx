@@ -4,10 +4,26 @@ import { Experience } from "./components/Experience";
 import { UI } from "./components/ui/UI";
 import useWorld from "./hooks/useWorld";
 
+// VIVERSE login only works inside the VIVERSE iframe (it needs window.parent).
+// On a standalone page (localhost dev, or hosting outside VIVERSE) passing a
+// real clientId makes <Viverse> block on an SSO that never completes → blank
+// screen. So only hand it the App ID when we're actually embedded in VIVERSE.
+const inViverseIframe = (() => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true; // cross-origin iframe access throws → we are embedded
+  }
+})();
+
+const viverseClientId = inViverseIframe
+  ? import.meta.env.VITE_VIVERSE_APP_ID || undefined
+  : undefined;
+
 function App() {
   return (
     <>
-      <Viverse clientId={import.meta.env.VITE_VIVERSE_APP_ID || undefined}>
+      <Viverse clientId={viverseClientId}>
         <UI />
         <Canvas
           shadows
